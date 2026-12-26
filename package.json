@@ -1,0 +1,7 @@
+{
+  "name": "admissions-autopilot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Admissions automation on Google Apps Script, Sheets and Zapier",
+  "scripts": { "test": "node tests/test.js" }
+}
