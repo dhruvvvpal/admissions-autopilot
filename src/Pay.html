@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html><head><base target="_top">
+<style>
+body{font-family:system-ui,sans-serif;background:#f4f5fb;margin:0;padding:24px;color:#1c1f33}
+.card{max-width:420px;margin:32px auto;background:#fff;padding:28px;border-radius:14px;box-shadow:0 6px 24px #0000001a}
+label{display:block;margin:14px 0 4px;font-size:14px;font-weight:600}
+input,select{width:100%;box-sizing:border-box;padding:10px;border:1px solid #c9ccdc;border-radius:8px;font-size:15px}
+button,.btn{display:block;width:100%;box-sizing:border-box;text-align:center;margin-top:20px;padding:12px;border:0;border-radius:8px;background:#3d46d6;color:#fff;font-size:15px;text-decoration:none;cursor:pointer}
+button:disabled{opacity:.6}
+.note{font-size:13px;color:#666a80}
+.hp{position:absolute;left:-9999px}
+</style>
+</head><body>
+<div class="card">
+<? if (!found) { ?>
+  <h2>Link not found</h2><p>Please apply again.</p>
+<? } else if (paid) { ?>
+  <h2>You're enrolled</h2><p>Check your email for onboarding details.</p>
+<? } else { ?>
+  <h2>Complete your enrollment</h2>
+  <p><?= name ?>, the fee for <b><?= course ?></b> is Rs <?= fee ?>.</p>
+  <? if (demo) { ?>
+    <p class="note">Demo mode: no money moves.</p>
+    <button id="b" data-token="<?= token ?>">Simulate payment</button>
+    <p id="msg"></p>
+  <? } else if (gatewayUrl) { ?>
+    <p class="note">Razorpay test mode: no real money moves.</p>
+    <a class="btn" href="<?= gatewayUrl ?>" target="_top">Pay with Razorpay</a>
+  <? } else { ?>
+    <p>Payment is unavailable right now. Please try again later.</p>
+  <? } ?>
+<? } ?>
+</div>
+<script>
+const b = document.getElementById('b');
+if (b) b.addEventListener('click', function () {
+  b.disabled = true;
+  const msg = document.getElementById('msg');
+  msg.textContent = 'Processing...';
+  google.script.run
+    .withSuccessHandler(function (r) {
+      msg.textContent = r.ok ? "Payment recorded. You're enrolled, check your email." : (r.message || 'Payment failed.');
+      if (r.ok) b.style.display = 'none'; else b.disabled = false;
+    })
+    .withFailureHandler(function () { b.disabled = false; msg.textContent = 'Something went wrong. Try again.'; })
+    .simulatePayment(b.dataset.token);
+});
+</script>
+</body></html>
